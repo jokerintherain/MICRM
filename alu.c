@@ -1,26 +1,8 @@
-#include <stdio.h>
-#include <stdint.h>
-#include <bool.h>
-#include "instructions.c"
+#include "alu.h"
 
 
-typedef struct{
-    bool busy;
-    bool done;
-
-    uint8_t remaining_cycles;
-
-    uint8_t rA;
-    uint8_t rB;
-    uint8_t rC;
 
 
-    INSTRUCTION instruction;
-
-
-} ALU;
-
-ALU alu_unit;
 
 
 void ALU_tick(CPU* cpu, ALU* alu_unit){
@@ -41,7 +23,8 @@ void ALU_tick(CPU* cpu, ALU* alu_unit){
         );
 
 
-
+        alu_unit->busy = false;
+        alu_unit->done = true;
 
 
 
@@ -57,7 +40,7 @@ void ALU_tick(CPU* cpu, ALU* alu_unit){
 
 
 
-void start_ALU(ALU* alu_unit, INSTRUCTION instruction, uint8_t rA, uint8_t rB, uint8_t rC){
+void start_ALU(ALU* alu_unit, INSTRUCTIONS instruction, uint8_t rA, uint8_t rB, uint8_t rC){
 
 
     if(alu_unit->busy) return;
@@ -101,55 +84,72 @@ void start_ALU(ALU* alu_unit, INSTRUCTION instruction, uint8_t rA, uint8_t rB, u
     }
 
 }
-void execute_ALU(CPU* cpu, INSTRUCTION instruction, uint8_t rA, uint8_t rB, uint8_t rC){
-    int32_t result;
+void execute_ALU(CPU* cpu, INSTRUCTIONS instruction, uint8_t rA, uint8_t rB, uint8_t rC){
+    uint32_t result;
 
 
     switch(instruction){
         case ADD:
-            result =  cpu->register_file_A[rA] + cpu->register_file_A[rB];
-            cpu->register_file_A[rC] = (int16_t)result;
-            update_alu_flag(CPU* cpu, reuslt);
+            result =  cpu->register_file_A[rA].u + cpu->register_file_A[rB].u;
+            cpu->register_file_A[rC].u = (uint16_t)result;
+            update_alu_flag(cpu, result);
             break;
         case SUB:
-            result =  cpu->register_file_A[rA] - cpu->register_file_A[rB];
-            cpu->register_file_A[rC] = (int16_t)result;
-            update_alu_flag(CPU* cpu, reuslt);
+            result =  cpu->register_file_A[rA].u - cpu->register_file_A[rB].u;
+            cpu->register_file_A[rC].u = (uint16_t)result;
+            update_alu_flag(cpu, result);
             break;
         case MUL:
-            result =  cpu->register_file_A[rA] * cpu->register_file_A[rB];
-            cpu->register_file_A[rC] = (int16_t)result;
-            update_alu_flag(CPU* cpu, reuslt);
+            result =  (uint32_t)cpu->register_file_A[rA].u * cpu->register_file_A[rB].u;
+            cpu->register_file_A[rC].u = (uint16_t)result;
+            update_alu_flag(cpu, result);
             break;
         case DIV:
-            result =  cpu->register_file_A[rA] / cpu->register_file_A[rB];
-            cpu->register_file_A[rC] = (int16_t)result;
-            update_alu_flag(CPU* cpu, reuslt);
+            if(cpu->register_file_A[rB].u == 0){
+                cpu->alu_flag_register |= ALU_FLAG_DZ;
+                return;
+
+            }
+
+            cpu->alu_flag_register &= ~ALU_FLAG_DZ;
+            result =  cpu->register_file_A[rA].u / cpu->register_file_A[rB].u;
+            cpu->register_file_A[rC].u = (uint16_t)result;
+            update_alu_flag(cpu, result);
             break;
         case AND:
-            result =  cpu->register_file_A[rA] & cpu->register_file_A[rB];
-            cpu->register_file_A[rC] = (int16_t)result;
-            update_alu_flag(CPU* cpu, reuslt);
+            result =  cpu->register_file_A[rA].u & cpu->register_file_A[rB].u;
+            cpu->register_file_A[rC].u = (uint16_t)result;
+            update_alu_flag(cpu, result);
             break;
         case OR:
-            result =  cpu->register_file_A[rA] | cpu->register_file_A[rB];
-            cpu->register_file_A[rC] = (int16_t)result;
-            update_alu_flag(CPU* cpu, reuslt);
+            result =  cpu->register_file_A[rA].u | cpu->register_file_A[rB].u;
+            cpu->register_file_A[rC].u = (uint16_t)result;
+            update_alu_flag(cpu, result);
             break;
         case XOR:
-            result =  cpu->register_file_A[rA] ^ cpu->register_file_A[rB];
-            cpu->register_file_A[rC] = (int16_t)result;
-            update_alu_flag(CPU* cpu, reuslt);
+            result =  cpu->register_file_A[rA].u ^ cpu->register_file_A[rB].u;
+            cpu->register_file_A[rC].u = (uint16_t)result;
+            update_alu_flag(cpu, result);
             break;
-        case RSH:
-            result =  cpu->register_file_A[rA] >> 1;
-            cpu->register_file_A[rC] = (int16_t)result;
-            update_alu_flag(CPU* cpu, reuslt);
+        case RSH:{
+
+
+
+            bool carry = cpu->register_file_A[rA].u & 0x0001;
+
+            result =  cpu->register_file_A[rA].u >> 1;
+            cpu->register_file_A[rC].u = (uint16_t)result;
+            update_alu_flag(cpu, result);
+            if(carry)
+                cpu->alu_flag_register |= ALU_FLAG_C;
+            else
+                cpu->alu_flag_register &= ~ALU_FLAG_C;
             break;
+        }
         case LSH:
-            result =  cpu->register_file_A[rA] << 1;
-            cpu->register_file_A[rC] = (int16_t)result;
-            update_alu_flag(CPU* cpu, reuslt);
+            result =  cpu->register_file_A[rA].u << 1;
+            cpu->register_file_A[rC].u = (uint16_t)result;
+            update_alu_flag(cpu, result);
             break;
         default:
             break;
@@ -158,50 +158,35 @@ void execute_ALU(CPU* cpu, INSTRUCTION instruction, uint8_t rA, uint8_t rB, uint
 
 
 }
-void update_alu_flag(CPU* cpu, int32_t result){
-    int16_t conv_result = (int16_t)result;
+void update_alu_flag(CPU* cpu, uint32_t result){
+    uint16_t conv_result = (uint16_t)result;
 
 
 
     // zero flags
-    if(conv_result == 0){
-        cpu->alu_flag_register |= 0x0001;  //zero flag
-        cpu->alu_flag_register &= ~0x002; // not zero flag
+    if(conv_result == 0)
+        cpu->alu_flag_register |= ALU_FLAG_Z;  //zero flag
 
-    }
-    else{
-        cpu-> alu_flag_register &= ~0x001; // set zero flag to 0
-        cpu->alu_flag_register |= 0x0002; // set not zer to 1;
+    else
+        cpu-> alu_flag_register &= ~ALU_FLAG_Z; // set zero flag to 0
 
 
-
-    }
 
     // carry flags
-    if(result & 0x10000){
-        cpu->alu_flag_register |= 0x0002; // carry flag
-        cpu->alu_flag_register &= ~0x0004; // not carry falg
+    if(result > 0xFFFF)
+        cpu->alu_flag_register |= ALU_FLAG_C; // carry flag set to 1
+
+    else
+        cpu->alu_flag_register &= ~ALU_FLAG_C; // carry flag  set to 0
 
 
-    }
-    else{
-        cpu->alu_flag_register &= ~0x0002;
-        cpu->alu_flag_register |= 0x0004;
-
-    }
 
     // check if its negative
-    if(conv_result & 0x8000){
-        cpu->alu_flag_register |= 0x0008; // negative flag
-        cpu->alu_flag_register &= ~0x0008; // positive flag
-    }
-    else{
-        cpu->alu_flag_register &= ~0x0008; // negative flag
-        cpu->alu_flag_register |= 0x0008; // positive flag
+    if(conv_result & 0x8000)
+        cpu->alu_flag_register |= ALU_FLAG_NE; // negative flag
 
-
-    }
-
+    else
+        cpu->alu_flag_register &= ~ALU_FLAG_NE; // negative flag
 
 
 
@@ -213,158 +198,3 @@ void update_alu_flag(CPU* cpu, int32_t result){
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-void update_alu_flag(CPU* cpu, int32_t result);
-
-
-
-
-void ALU_tick(CPU* cpu){
-
-
-
-
-}
-
-
-
-void start_ALU(CPU* cpu, INSTRUCTION instruction){
-    cpu->current
-    switch(instruction){
-        case ADD:
-        case SUB:
-            cpu->remaining_cycle = 2;
-            break;
-        case OR:
-        case AND:
-        case XOR:
-        case RSH:
-        case LSH:
-            cpu->remaining_cycle = 1;
-            break;
-        case MUL:
-        case DIV:
-            cpu-> remaining_cycle = 10;
-
-    }
-
-
-}
-void ALU(CPU* cpu, INSTRUCTIONS instruction, char rA, char rB, char rC, int clock_cycles){
-    int32_t result;
-
-
-    switch(instruction){
-        case ADD:
-            result =  cpu->register_file_A[rA] + cpu->register_file_A[rB];
-            cpu->register_file_A[rC] = (int16_t)result;
-            update_alu_flag(CPU* cpu, reuslt);
-            break;
-        case SUB:
-            result =  cpu->register_file_A[rA] - cpu->register_file_A[rB];
-            cpu->register_file_A[rC] = (int16_t)result;
-            update_alu_flag(CPU* cpu, reuslt);
-            break;
-        case MUL:
-            result =  cpu->register_file_A[rA] * cpu->register_file_A[rB];
-            cpu->register_file_A[rC] = (int16_t)result;
-            update_alu_flag(CPU* cpu, reuslt);
-            break;
-        case DIV:
-            result =  cpu->register_file_A[rA] / cpu->register_file_A[rB];
-            cpu->register_file_A[rC] = (int16_t)result;
-            update_alu_flag(CPU* cpu, reuslt);
-            break;
-        case AND:
-            result =  cpu->register_file_A[rA] & cpu->register_file_A[rB];
-            cpu->register_file_A[rC] = (int16_t)result;
-            update_alu_flag(CPU* cpu, reuslt);
-            break;
-        case OR:
-            result =  cpu->register_file_A[rA] | cpu->register_file_A[rB];
-            cpu->register_file_A[rC] = (int16_t)result;
-            update_alu_flag(CPU* cpu, reuslt);
-            break;
-        case XOR:
-            result =  cpu->register_file_A[rA] ^ cpu->register_file_A[rB];
-            cpu->register_file_A[rC] = (int16_t)result;
-            update_alu_flag(CPU* cpu, reuslt);
-            break;
-        case RSH:
-            result =  cpu->register_file_A[rA] >> 1;
-            cpu->register_file_A[rC] = (int16_t)result;
-            update_alu_flag(CPU* cpu, reuslt);
-            break;
-        case LSH:
-            result =  cpu->register_file_A[rA] << 1;
-            cpu->register_file_A[rC] = (int16_t)result;
-            update_alu_flag(CPU* cpu, reuslt);
-            break;
-        default:
-            break;
-
-    }
-
-
-}
-void update_alu_flag(CPU* cpu, int32_t result){
-    int16_t conv_result = (int16_t)result;
-
-
-
-    // zero flags
-    if(conv_result == 0){
-        cpu->alu_flag_register |= 0x0001;  //zero flag
-        cpu->alu_flag_register &= ~0x002; // not zero flag
-
-    }
-    else{
-        cpu-> alu_flag_register &= ~0x001; // set zero flag to 0
-        cpu->alu_flag_register |= 0x0002; // set not zer to 1;
-
-
-
-    }
-
-    // carry flags
-    if(result & 0x10000){
-        cpu->alu_flag_register |= 0x0002; // carry flag
-        cpu->alu_flag_register &= ~0x0004; // not carry falg
-
-
-    }
-    else{
-        cpu->alu_flag_register &= ~0x0002;
-        cpu->alu_flag_register |= 0x0004;
-
-    }
-
-    // check if its negative
-    if(conv_result & 0x8000){
-        cpu->alu_flag_register |= 0x0008; // negative flag
-        cpu->alu_flag_register &= ~0x0008; // positive flag
-    }
-    else{
-        cpu->alu_flag_register &= ~0x0008; // negative flag
-        cpu->alu_flag_register |= 0x0008; // positive flag
-
-
-    }
-
-
-
-
-
-
-}

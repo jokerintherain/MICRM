@@ -1,17 +1,46 @@
-#include <stdio.h>
+#ifndef ALU_H
+#define ALU_H
+
+
+
+
 #include <stdint.h>
-#include <bool.h>
+#include <stdbool.h>
 #include "instructions.c"
-#include "alu.c"
+#include "cpu.h"
 
 
-void update_alu_flag(CPU* cpu, int32_t result);
+typedef struct{
+    bool busy;
+    bool done;
+
+    uint8_t remaining_cycles;
+
+    uint8_t rA;
+    uint8_t rB;
+    uint8_t rC;
+
+
+    INSTRUCTIONS instruction;
+
+
+} ALU;
+
+
+#endif
+
+
+
+
 void ALU_tick(CPU* cpu, ALU* alu_unit);
-void start_ALU(ALU* alu_unit, INSTRUCTION instruction, uint8_t rA, uint8_t rB, uint8_t rC);
-void execute_ALU(CPU* cpu, INSTRUCTION instruction, uint8_t rA, uint8_t rB, uint8_t rC);
-void update_alu_flag(CPU* cpu, int32_t result);
 
+void start_ALU(ALU* alu_unit, INSTRUCTIONS instruction,
+               uint8_t rA, uint8_t rB, uint8_t rC);
 
+void execute_ALU(CPU* cpu, INSTRUCTIONS instruction,
+                 uint8_t rA, uint8_t rB, uint8_t rC);
+
+void update_alu_flag(CPU* cpu, uint32_t result);
 
 
 
