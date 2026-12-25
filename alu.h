@@ -6,7 +6,7 @@
 
 #include <stdint.h>
 #include <stdbool.h>
-#include "instructions.c"
+#include "instructions.h"
 #include "cpu.h"
 
 
