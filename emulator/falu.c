@@ -14,7 +14,7 @@ void FALU_tick(CPU* cpu, ALU* falu_unit){
 
 
     if(falu_unit->remaining_cycles == 0){
-        execute_ALU(
+        execute_FALU(
             cpu,
             falu_unit->instruction,
             falu_unit->rA,
@@ -207,10 +207,10 @@ void update_falu_flag(CPU* cpu, double result){
 
     // carry flags
     if(result > 0xFFFF)
-        cpu->alu_flag_register |= ALU_FLAG_C; // carry flag set to 1
+        cpu->alu_flag_register |= FALU_FLAG_C; // carry flag set to 1
 
     else
-        cpu->alu_flag_register &= ~ALU_FLAG_C; // carry flag  set to 0
+        cpu->alu_flag_register &= ~FALU_FLAG_C; // carry flag  set to 0
 
 
 
