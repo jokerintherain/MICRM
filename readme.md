@@ -88,4 +88,4 @@ its being built both as a custom cpu architecture (hardware-style logic in turin
 
 ## architecture diagram (still in progress)
 
-![architecture diagram](./assets/schematic.png)
+![architecture diagram](./assests/schematic.png)
