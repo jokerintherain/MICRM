@@ -1,0 +1,31 @@
+Instructions:
+    ALU:
+        1- ADD rA rB rC
+        2- SUB rA rB rC
+        3- AND rA rB rC
+        4- OR rA rB rC
+        5- XOR rA rB rC
+        6- MUL rA rB rC
+        7- rA rB rC
+    FALU:
+        1- FADD rA rB rC
+        2- FSUB rA rB rC
+        3- FMUL rA rB rC
+        4- FDIV rA rB rC
+        5- FTI rA rB
+        6- ITF rA rB
+        7- FLSH rA
+        8- FRSH rA
+    CONTROL:
+        1- JMP add
+        2- BRH cond add
+        3- PSH push stack
+        4- PSI rA
+        5- PSF rA
+        6- RET
+        7- HLT
+Pseudo Instructions:
+    1- CMP rA rB
+    2- MOV rA rB
+    3- INC rA
+    4- DEC rA
