@@ -11,4 +11,4 @@
 
 ## Architecture Diagram (Still in Progress)
 
-![Architecture diagram](./assets/schematic.png)
+![Architecture diagram](./assests/schematic.png)
