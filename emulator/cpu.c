@@ -10,11 +10,9 @@ typedef struct{
     Register data_cache[64];
 
     uint32_t stack_pointer;
+    uint32_t kernel_stack_pointer;
 
-
-
-    Register read_io_ports[16];
-    Register write_io_ports[16];
+    bool kernel_mode;
 
     uint32_t program_counter;
     uint32_t instruction_register;
