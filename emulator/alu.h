@@ -7,7 +7,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "instructions.h"
-#include "cpu.h"
+typedef struct CPU cpu;
 
 
 typedef struct{
@@ -20,6 +20,7 @@ typedef struct{
     uint8_t rB;
     uint8_t rC;
 
+    uint16_t result_buff;
 
     INSTRUCTIONS instruction;
 
@@ -27,7 +28,7 @@ typedef struct{
 } ALU;
 
 
-#endif
+
 
 
 
@@ -44,3 +45,4 @@ void update_alu_flag(CPU* cpu, uint32_t result);
 
 
 
+#endif

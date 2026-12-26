@@ -30,7 +30,7 @@ typedef struct{
     uint8_t rD;
     uint16_t result;
     bool reg_file; // false is A, b is true (FALI)
-
+    bool execute_waiting; // op already started
 
 } WRITE_BACK_REGISTER;
 

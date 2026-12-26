@@ -19,7 +19,8 @@ void ALU_tick(CPU* cpu, ALU* alu_unit){
             alu_unit->instruction,
             alu_unit->rA,
             alu_unit->rB,
-            alu_unit->rC
+            alu_unit->rC,
+            alu_unit
         );
 
 
@@ -84,24 +85,24 @@ void start_ALU(ALU* alu_unit, INSTRUCTIONS instruction, uint8_t rA, uint8_t rB, 
     }
 
 }
-void execute_ALU(CPU* cpu, INSTRUCTIONS instruction, uint8_t rA, uint8_t rB, uint8_t rC){
+void execute_ALU(CPU* cpu, INSTRUCTIONS instruction, uint8_t rA, uint8_t rB, uint8_t rC, ALU* alu_unit){
     uint32_t result;
 
 
     switch(instruction){
         case ADD:
             result =  cpu->register_file_A[rA].u + cpu->register_file_A[rB].u;
-            cpu->register_file_A[rC].u = (uint16_t)result;
+            alu_unit->result_buff = (uint16_t)result;
             update_alu_flag(cpu, result);
             break;
         case SUB:
             result =  cpu->register_file_A[rA].u - cpu->register_file_A[rB].u;
-            cpu->register_file_A[rC].u = (uint16_t)result;
+            alu_unit->result_buff = (uint16_t)result;
             update_alu_flag(cpu, result);
             break;
         case MUL:
             result =  (uint32_t)cpu->register_file_A[rA].u * cpu->register_file_A[rB].u;
-            cpu->register_file_A[rC].u = (uint16_t)result;
+            alu_unit->result_buff = (uint16_t)result;
             update_alu_flag(cpu, result);
             break;
         case DIV:
@@ -113,22 +114,22 @@ void execute_ALU(CPU* cpu, INSTRUCTIONS instruction, uint8_t rA, uint8_t rB, uin
 
             cpu->alu_flag_register &= ~ALU_FLAG_DZ;
             result =  cpu->register_file_A[rA].u / cpu->register_file_A[rB].u;
-            cpu->register_file_A[rC].u = (uint16_t)result;
+            alu_unit->result_buff = (uint16_t)result;
             update_alu_flag(cpu, result);
             break;
         case AND:
             result =  cpu->register_file_A[rA].u & cpu->register_file_A[rB].u;
-            cpu->register_file_A[rC].u = (uint16_t)result;
+            alu_unit->result_buff = (uint16_t)result;
             update_alu_flag(cpu, result);
             break;
         case OR:
             result =  cpu->register_file_A[rA].u | cpu->register_file_A[rB].u;
-            cpu->register_file_A[rC].u = (uint16_t)result;
+            alu_unit->result_buff = (uint16_t)result;
             update_alu_flag(cpu, result);
             break;
         case XOR:
             result =  cpu->register_file_A[rA].u ^ cpu->register_file_A[rB].u;
-            cpu->register_file_A[rC].u = (uint16_t)result;
+            alu_unit->result_buff = (uint16_t)result;
             update_alu_flag(cpu, result);
             break;
         case RSH:{
@@ -138,7 +139,7 @@ void execute_ALU(CPU* cpu, INSTRUCTIONS instruction, uint8_t rA, uint8_t rB, uin
             bool carry = cpu->register_file_A[rA].u & 0x0001;
 
             result =  cpu->register_file_A[rA].u >> 1;
-            cpu->register_file_A[rC].u = (uint16_t)result;
+            alu_unit->result_buff = (uint16_t)result;
             update_alu_flag(cpu, result);
             if(carry)
                 cpu->alu_flag_register |= ALU_FLAG_C;
@@ -148,7 +149,7 @@ void execute_ALU(CPU* cpu, INSTRUCTIONS instruction, uint8_t rA, uint8_t rB, uin
         }
         case LSH:
             result =  cpu->register_file_A[rA].u << 1;
-            cpu->register_file_A[rC].u = (uint16_t)result;
+            alu_unit->result_buff = (uint16_t)result;
             update_alu_flag(cpu, result);
             break;
         default:

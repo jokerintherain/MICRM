@@ -102,15 +102,15 @@ void decode_stage(CPU* cpu){
 
     // writeback register hasnt taken the prev value so stall
     if(cpu->decode_register.valid) return;
-    if(!cpu->fetch_register.instruction_valid) return; // blank
+    if(!cpu->fetch_register.instruction_valid) return; // invalid instruction, do nothing
 
 
     uint32_t instruction = cpu->fetch_register.instruction;
 
     cpu->decode_register.opcode = (instruction >> 26) & 0X3F;
-    cpu->decode_register.rA = (instruction >> 21) & 0x1F;
-    cpu->decode_register.rB = (instruction >> 16) & 0x1F;
-    cpu->decode_register.rC = (instruction >> 11) & 0x1F;
+    cpu->decode_register.rC = (instruction >> 21) & 0x1F;  // destination
+    cpu->decode_register.rA = (instruction >> 16) & 0x1F;  // source
+    cpu->decode_register.rB = (instruction >> 11) & 0x1F;  // source, shares immediate bits
     cpu->decode_register.immediate_value = instruction & 0xFFFF;
 
     cpu->decode_register.valid = true;
@@ -121,7 +121,67 @@ void decode_stage(CPU* cpu){
 
 
 
+}
+
+
+
+void execute_stage(CPU* cpu){
+    // writeback stage hasnt finished
+    if(cpu->write_back_register.valid) return;
+    if(!cpu->decode_register.valid) return; //invalid instruction, do nothing
+
+
+    DECODE_REGISTER* d_reg = &cpu->decode_register;
+    if(!cpu->execute_waiting){
+        switch(d_reg->opcode){
+            case ADD:
+            case SUB:
+            case AND:
+            case OR:
+            case XOR:
+            case MUL:
+            case DIV:
+            case RSH:
+            case LSH:
+            case ADI:
+            case SBI:
+                start_ALU(&cpu->alu_unit, d_reg->opcode,d_reg->rA,d_reg->rB,d_reg->rC);
+                break;
+            case IN:
+            case OUT:
+            case IOST:
+                start_IO(io, instruction, rD, rS, reg_file)
+                break;
+
+
+
+
+
+
+
+
+
+
+        }
+
+
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 }
+
 

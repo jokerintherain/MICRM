@@ -9,13 +9,17 @@
 #include "register_file.h"
 #include "pipeline.h"
 #include "cache_controller.h"
+#include "alu.h"
+#include "falu.h"
+#include "io.h"
+
 typedef struct{
     //registers
     Register register_file_A[32];
     Register register_file_B[32];
 
     //cache
-    CACHE_CONTROLLER c_controller;
+
 
 
 
@@ -47,6 +51,25 @@ typedef struct{
     bool fetch_second_half; //false is still getting upper word, true = lower
     bool fetch_waiting; // we already asked the cache
     uint16_t fetch_buff; // the first half
+
+
+
+
+    bool execute_waiting; // op already started
+
+
+
+    // modules
+
+    ALU alu_unit;
+    IO io_unit;
+    CACHE_CONTROLLER c_controller;
+
+
+
+
+
+
 
 } CPU;
 

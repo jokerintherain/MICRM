@@ -18,7 +18,7 @@ typedef struct{
     uint8_t rB;
     uint8_t rC;
 
-
+    uint16_t result_buff;
     INSTRUCTIONS instruction;
 
 
