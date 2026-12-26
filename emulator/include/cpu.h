@@ -6,14 +6,15 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "instructions.h"
-#include "register_file.h"
-#include "pipeline.h"
 #include "cache_controller.h"
+#include "pipeline.h"
 #include "alu.h"
 #include "falu.h"
 #include "io.h"
+#include "rom.h"
+#include "ram.h"
 
-typedef struct{
+typedef struct CPU{
     //registers
     Register register_file_A[32];
     Register register_file_B[32];
@@ -62,9 +63,13 @@ typedef struct{
     // modules
 
     ALU alu_unit;
+    FALU falu_unit;
     IO io_unit;
     CACHE_CONTROLLER c_controller;
+    ROM rom_unit;
+    RAM ram_unit;
 
+    bool mem_waiting; // memory flag for cache reuqest
 
 
 
@@ -74,7 +79,10 @@ typedef struct{
 } CPU;
 
 void fetch_stage(CPU* cpu);
-
+void decode_stage(CPU* cpu);
+void execute_stage(CPU* cpu);
+void write_back_stage(CPU* cpu);
+void cpu_tick(CPU* cpu);
 #endif
 
 

@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include "instructions.h"
 #include "register_file.h"
-#include "cpu.h"
+
 typedef struct CPU CPU;
 typedef struct{
     bool busy;

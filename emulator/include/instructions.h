@@ -15,7 +15,8 @@ typedef enum {
     FALU_FLAG_UF = 0x0080, //floating underflow
     FALU_FLAG_DZ = 0x0100, // divison by zero
     FALU_FLAG_IV = 0x0200, //invalid floating operation
-    FALU_FLAG_NX = 0x0400 // inexact flaoting point result
+    FALU_FLAG_NX = 0x0400, //inexact flaoting value
+    FALU_FLAG_C = 0X1000
 
 } FLAGS;
 
@@ -52,7 +53,7 @@ typedef enum{
     // control instructions
     JMP,
     BRH,
-    JMF
+    JMF,
     PSH,
     PSHI, // push integer
     PSHF, //push float

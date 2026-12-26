@@ -9,7 +9,7 @@ static uint16_t float_bits(double value) {
     return out.u;
 }
 
-void FALU_tick(CPU *cpu, ALU *falu_unit) {
+void FALU_tick(CPU* cpu, FALU* falu_unit) {
 
     if (!falu_unit->busy)
         return;
@@ -17,16 +17,14 @@ void FALU_tick(CPU *cpu, ALU *falu_unit) {
     falu_unit->remaining_cycles--;
 
     if (falu_unit->remaining_cycles == 0) {
-        execute_FALU(cpu, falu_unit->instruction, falu_unit->rA, falu_unit->rB,
-                     falu_unit->rC, falu_unit);
+        execute_FALU(cpu, falu_unit->instruction, falu_unit->rA, falu_unit->rB, falu_unit->rC, falu_unit);
 
         falu_unit->busy = false;
         falu_unit->done = true;
     }
 }
 
-void start_FALU(ALU *falu_unit, INSTRUCTIONS instruction, uint8_t rA,
-                uint8_t rB, uint8_t rC) {
+void start_FALU(FALU* falu_unit, INSTRUCTIONS instruction, uint8_t rA, uint8_t rB, uint8_t rC) {
 
     if (falu_unit->busy)
         return;
@@ -67,8 +65,7 @@ void start_FALU(ALU *falu_unit, INSTRUCTIONS instruction, uint8_t rA,
     }
 }
 
-void execute_FALU(CPU *cpu, INSTRUCTIONS instruction, uint8_t rA, uint8_t rB,
-                  uint8_t rC, ALU *falu_unit) {
+void execute_FALU(CPU* cpu, INSTRUCTIONS instruction, uint8_t rA, uint8_t rB, uint8_t rC, FALU* falu_unit) {
     double result;
 
     // if nothing gets written, rC keeps its old value
