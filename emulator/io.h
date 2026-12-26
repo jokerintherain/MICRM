@@ -4,7 +4,8 @@
 #include <stdint.h>
 #include "instructions.h"
 #include "register_file.h"
-
+#include "cpu.h"
+typedef struct CPU CPU;
 typedef struct{
     bool busy;
     bool done;
@@ -18,6 +19,11 @@ typedef struct{
     Register write_ports[16];
     Register read_ports[16];
     INSTRUCTIONS instruction;
+
+
+    // result
+    uint16_t result_buff;
+
 
 } IO;
 void IO_tick(CPU* cpu, IO* io_unit);

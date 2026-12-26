@@ -7,7 +7,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "instructions.h"
-typedef struct CPU cpu;
+typedef struct CPU CPU;
 
 
 typedef struct{
