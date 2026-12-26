@@ -11,7 +11,7 @@ typedef struct{
 } FETCH_REGISTER;
 
 typedef struct{
-    bool instruction_valid;
+    bool valid;
     uint8_t rA;
     uint8_t rB;
     uint8_t rC;
@@ -26,7 +26,7 @@ typedef struct{
 
 
 typedef struct{
-    bool instruction_valid;
+    bool valid;
     uint8_t rD;
     uint16_t result;
     bool reg_file; // false is A, b is true (FALI)

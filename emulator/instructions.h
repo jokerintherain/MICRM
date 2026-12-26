@@ -31,6 +31,8 @@ typedef enum{
     DIV,
     RSH,
     LSH,
+    ADI,
+    SBI,
 
     // FALU instructions
     FADD,
@@ -39,6 +41,8 @@ typedef enum{
     FDIV,
     FLSH,
     FRSH,
+    FADI,
+    FSBI,
     // FALU conversion
     FTI,
     ITF,

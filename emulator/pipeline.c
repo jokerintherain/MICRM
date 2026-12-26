@@ -91,12 +91,32 @@ void fetch_stage(CPU* cpu){
     }
 
 
+}
 
 
 
 
 
+void decode_stage(CPU* cpu){
 
+
+    // writeback register hasnt taken the prev value so stall
+    if(cpu->decode_register.valid) return;
+    if(!cpu->fetch_register.instruction_valid) return; // blank
+
+
+    uint32_t instruction = cpu->fetch_register.instruction;
+
+    cpu->decode_register.opcode = (instruction >> 26) & 0X3F;
+    cpu->decode_register.rA = (instruction >> 21) & 0x1F;
+    cpu->decode_register.rB = (instruction >> 16) & 0x1F;
+    cpu->decode_register.rC = (instruction >> 11) & 0x1F;
+    cpu->decode_register.immediate_value = instruction & 0xFFFF;
+
+    cpu->decode_register.valid = true;
+    cpu->fetch_register.instruction_valid = false;
+
+    cpu->decode_register.reg_file = (cpu->decode_register.opcode >= FADD && cpu->decode_register.opcode <= UITF);
 
 
 
@@ -104,3 +124,4 @@ void fetch_stage(CPU* cpu){
 
 
 }
+
