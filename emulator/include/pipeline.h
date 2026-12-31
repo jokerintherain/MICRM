@@ -17,8 +17,13 @@ typedef struct{
     uint8_t rC;
     uint16_t immediate_value;
     uint8_t opcode;
+
+
+    //for branch prediction
     bool predicted_taken;
     uint32_t address;
+
+
     bool reg_file; // false is A, b is true (fALU)
 
 

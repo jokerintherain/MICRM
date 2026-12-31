@@ -75,8 +75,8 @@ typedef struct CPU{
 
     //branch predictor
 
-    uint8_t branch_counter;   // in CPU, start it at 8
-    bool predicted_taken;     // in the fetch register
+    uint8_t branch_counter;
+
 
 
 } CPU;
