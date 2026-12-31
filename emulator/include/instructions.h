@@ -1,7 +1,26 @@
 #ifndef INSTRUCTION_H
 #define INSTRUCTION_H
 
+typedef enum {
+    ALU_Z,
+    ALU_C,
+    ALU_NE,
+    ALU_V,
+    ALU_DZ,
 
+
+    FALU_Z,
+    FALU_NE,
+    FALU_OV,
+    FALU_UF,
+    FALU_DZ,
+    FALU_IV,
+    FALU_NX,
+    FALU_C,
+
+
+
+} BRH_COND;
 
 typedef enum {
     ALU_FLAG_Z   = 0x0001,

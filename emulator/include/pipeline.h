@@ -6,7 +6,7 @@ typedef struct{
     bool instruction_valid;
     uint32_t address;
     uint32_t instruction;
-
+    bool predicted_taken;
 
 } FETCH_REGISTER;
 
@@ -17,8 +17,8 @@ typedef struct{
     uint8_t rC;
     uint16_t immediate_value;
     uint8_t opcode;
-
-
+    bool predicted_taken;
+    uint32_t address;
     bool reg_file; // false is A, b is true (fALU)
 
 
